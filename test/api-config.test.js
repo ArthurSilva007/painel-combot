@@ -80,10 +80,12 @@ test('todas as operações HTTP usam apenas a base centralizada de homologação
   await context.__API.post('/api/auth/login', { username: 'test', password: 'test' });
   await context.__API.put('/api/v1/client/settings', { key: 'value' });
   await context.__API.patch('/api/v1/clients/channels/1/toggle');
+  await context.__API.del('/api/v1/whatsapp/instances/1/disconnect?clientId=2');
 
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 5);
   assert.ok(requests.every(({ url }) => url.startsWith('http://127.0.0.1:8084/')));
   assert.ok(requests.every(({ url }) => url !== productionUrl));
+  assert.equal(requests[4].options.method, 'DELETE');
 });
 
 test('não persiste token ausente, null ou undefined na resposta de login', async () => {
@@ -136,5 +138,38 @@ test('todas as páginas carregam config.js antes de api.js e cobrem os fluxos pr
     '/api/v1/offers/publish'
   ]) {
     assert.match(nonConfigSources, new RegExp(route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+});
+
+test('sincroniza os fluxos Evolution com os contratos homologados do backend', () => {
+  const channels = fs.readFileSync(path.join(root, 'js/channels.js'), 'utf8');
+  const channelsHtml = fs.readFileSync(path.join(root, 'channels.html'), 'utf8');
+
+  for (const route of [
+    '/api/v1/whatsapp/instances',
+    '/connect',
+    '/reconnect',
+    '/status',
+    '/disconnect',
+    '/groups',
+    '/api/v1/channels/'
+  ]) {
+    assert.match(channels, new RegExp(route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+  for (const field of ['whatsappInstanceId', 'accepted', 'deliveryConfirmed', 'externalMessageId', 'providerStatus']) {
+    assert.match(channels, new RegExp(field));
+  }
+  for (const element of ['newInstanceForm', 'instancesList', 'whatsappGroups', 'channelTestPanel', 'channelTestImageUrl']) {
+    assert.match(channelsHtml, new RegExp('id="' + element + '"'));
+  }
+  assert.equal(channels.toLowerCase().includes('z-api'), false);
+  assert.equal(channels.toLowerCase().includes('zapi'), false);
+});
+
+test('não expõe segredos Evolution, webhook ou credenciais administrativas no JavaScript', () => {
+  const jsFiles = fs.readdirSync(path.join(root, 'js')).filter(file => file.endsWith('.js'));
+  const source = jsFiles.map(file => fs.readFileSync(path.join(root, 'js', file), 'utf8')).join('\n');
+  for (const secretName of ['EVOLUTION_API_KEY', 'EVOLUTION_WEBHOOK_SECRET', 'WEBHOOK_SECRET', 'SECURITY_JWT_SECRET']) {
+    assert.equal(source.includes(secretName), false, secretName);
   }
 });

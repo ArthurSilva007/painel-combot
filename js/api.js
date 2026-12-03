@@ -49,5 +49,6 @@ const API = {
     const opts = { method: 'PATCH', headers: this.headers() };
     if (data) opts.body = JSON.stringify(data);
     return this.handleResponse(await fetch(this.url(path), opts));
-  }
+  },
+  async del(path) { return this.handleResponse(await fetch(this.url(path), { method: 'DELETE', headers: this.headers() })); }
 };

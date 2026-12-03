@@ -45,6 +45,34 @@ Este repositório contém o frontend independente na raiz. O backend também pos
 
 Antes de usar a cópia embutida no backend, confirme que ela recebeu as mesmas alterações e que o JAR foi reconstruído. Não se deve presumir que o processo de publicação seja o mesmo.
 
+## Sincronizacao Evolution
+
+Os fluxos desta branch foram comparados com `promo_bot` no commit homologado `74800fa76fc82106d0533bc077aa6e1224cca850`. A sincronizacao reaproveita o comportamento da copia integrada somente onde ele e especifico da Evolution:
+
+- criacao de instancia por cliente, lista e selecao administrativa de clientes;
+- QR Code, codigo de pareamento, conexao, reconexao, status e desconexao;
+- consulta de grupos e associacao por `whatsappInstanceId`;
+- teste de canal com texto ou imagem HTTPS;
+- distincao visual entre mensagem aceita pelo provedor e entrega confirmada pelo webhook.
+
+Os endpoints usados sao `/api/v1/whatsapp/instances`, `/api/v1/clients/{clientId}/channels` e `/api/v1/channels/{channelId}/test`. Canais legados sem `whatsappProvider` ou `whatsappInstanceId` continuam sendo exibidos sem conversao automatica do destinatario e nao recebem o botao de teste Evolution. Novos canais WhatsApp exigem instancia Evolution selecionada; nao ha fluxo novo de Z-API.
+
+Nenhuma chave da Evolution, segredo de webhook ou credencial administrativa fica no JavaScript. O QR Code e o identificador externo sao dados de resposta do backend e nao configuracoes estaticas.
+
+## Publicacao independente e rollback
+
+O repositorio nao contem workflow CI/CD, Dockerfile, servidor web ou configuracao de hospedagem. Ele e um artefato estatico: a publicacao atual deve ser feita pelo mecanismo externo que serve a raiz do repositorio. A copia no JAR do backend nao e atualizada por esta publicacao.
+
+Procedimento seguro para uma publicacao independente:
+
+1. Gere um diretorio de artefato a partir do commit aprovado da branch, sem incluir credenciais.
+2. Execute `npm test` e `node --check js/*.js` antes do upload.
+3. Preserve o diretorio atualmente publicado como backup versionado.
+4. Substitua atomicamente o diretorio estatico pelo novo artefato e mantenha `js/deployment.js` configurado para o ambiente correto.
+5. Faca um smoke test de login e carregamento de canais no ambiente selecionado.
+
+Para rollback, restaure o backup estatico anterior ou publique novamente o commit anterior no mesmo mecanismo externo. Nao e necessario alterar o backend, banco, JAR, VPS ou configuracoes da Evolution. Como este repositorio nao declara o provedor de hospedagem, o caminho exato do diretorio publicado e um bloqueio operacional que deve ser confirmado com o responsavel pelo hosting antes da publicacao.
+
 ## Testes
 
 Node.js 18+ é suficiente e não há dependências npm de runtime:
