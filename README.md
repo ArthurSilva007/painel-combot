@@ -1,5 +1,19 @@
 # painel-combot
 
+## SaaS V2 demonstrativo
+
+`saas-dashboard.html` é uma shell navegável para assinantes e administração. Ela
+inicia em modo demonstrativo local, com dados fictícios e nenhuma chamada de
+mensagem, conexão, cobrança ou pagamento. Para consultar adapters reais em uma
+homologação autorizada, use `?api` somente com um ambiente não produtivo e com
+os contratos do backend disponíveis; endpoints ausentes são mostrados como
+indisponíveis, não como sucesso simulado.
+
+O modo demo cobre visão geral, publicação, histórico, automação, conexões,
+consumo, plano, billing, configurações, suporte e console administrativo. A
+seleção de tenant administrativo é explícita e não substitui a autorização do
+backend.
+
 Frontend estático independente do botIA, em HTML, CSS e JavaScript. A API é escolhida exclusivamente em `js/config.js`; as páginas não montam URLs de backend por conta própria.
 
 ## Ambientes

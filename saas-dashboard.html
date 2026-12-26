@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>botIA SaaS — Console</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/saas.css">
+</head>
+<body class="saas-body">
+  <div class="demo-banner" role="status">AMBIENTE DEMONSTRATIVO · dados fictícios · nenhuma mensagem ou cobrança real</div>
+  <div class="saas-shell">
+    <aside class="saas-sidebar" id="saasSidebar">
+      <div class="saas-brand"><span class="brand-mark">✦</span><span>bot<span>IA</span></span></div>
+      <div class="saas-role" id="roleLabel">PAINEL DO ASSINANTE</div>
+      <nav id="saasNav" aria-label="Navegação principal"></nav>
+      <div class="saas-sidebar-footer">
+        <div class="saas-avatar" id="userAvatar">MD</div>
+        <div class="saas-user-copy"><strong id="userName">Marina Demo</strong><small id="userPlan">Pro · demonstração</small></div>
+        <button class="icon-btn" id="logoutBtn" title="Sair" aria-label="Sair">↪</button>
+      </div>
+    </aside>
+    <main class="saas-main">
+      <header class="saas-topbar">
+        <div class="topbar-left"><button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button><div><span class="eyebrow" id="breadcrumb">Cliente / Visão geral</span><h1 id="pageTitle">Visão geral</h1></div></div>
+        <div class="topbar-actions"><span class="mode-pill">DEMO</span><select id="tenantSelect" class="tenant-select" aria-label="Contexto do tenant" hidden><option value="global">Visão global</option><option value="tenant-a">Loja Demo A</option><option value="tenant-b">Achados Demo B</option></select><span class="saas-avatar small">MD</span></div>
+      </header>
+      <div id="view" aria-live="polite"></div>
+    </main>
+  </div>
+  <div id="toast" class="saas-toast" role="status" hidden></div>
+  <script src="js/deployment.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/saas-dashboard.js"></script>
+</body>
+</html>
