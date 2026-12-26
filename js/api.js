@@ -18,7 +18,7 @@ const API = {
 
   async handleResponse(res) {
     if (res.status === 401) {
-      localStorage.clear();
+      ['token', 'clientId', 'role', 'userId'].forEach(key => localStorage.removeItem(key));
       window.location.href = 'index.html';
       throw new Error('Sessão expirada');
     }
@@ -52,3 +52,6 @@ const API = {
   },
   async del(path) { return this.handleResponse(await fetch(this.url(path), { method: 'DELETE', headers: this.headers() })); }
 };
+
+// O dashboard conectado usa este contrato; o modo DEMO nunca chama a API.
+if (typeof window !== 'undefined') window.API = API;
